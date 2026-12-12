@@ -2,7 +2,13 @@
 
 Reproducible experiments in portfolio tail risk and model validation. The first experiment compares historical simulation, a fitted normal model, and a zero-mean EWMA-normal model using strictly chronological one-observation forecasts.
 
-The same walk-forward baseline runs on seeded synthetic scenarios and validated historical data. The [historical BTC results](examples/historical/RESULTS.md) include a reproducible run on four years of Coin Metrics reference prices and screenshots of the model comparison and forecasts.
+## Historical BTC results
+
+The walk-forward baseline evaluated 960 one-day forecasts per model using four years of Coin Metrics BTC reference prices.
+
+- [RESULTS.md and reproduction commands](examples/historical/RESULTS.md)
+- [Model comparison screenshot](screenshots/qs-002/model-comparison.png)
+- [Historical forecast screenshot](screenshots/qs-002/historical-forecast.png)
 
 ## Run locally
 
