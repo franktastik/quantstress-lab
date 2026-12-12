@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantstress-lab"
+version = "0.1.0"
+description = "Reproducible walk-forward risk experiments with historical and synthetic data provenance"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0,<3.0",
+  "quantrisk @ git+https://github.com/franktastik/QuantRisk-Engine.git@4b1fbc3fc93c0e856a1e8b3503ffec1d0f155ca5",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyterlab>=4,<5", "matplotlib>=3.9,<4"]
+
+[project.scripts]
+quantstress = "quantstress.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

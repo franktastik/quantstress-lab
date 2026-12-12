@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "experiment": "chronological_one_observation_risk_comparison",
+  "data_kind": "synthetic",
+  "units": "USD loss; positive means loss, negative means gain",
+  "horizon": "one synthetic observation; no calendar frequency assumed",
+  "seed": 42,
+  "periods": 1500,
+  "training_window": 500,
+  "confidence": 0.99,
+  "nominal_rolling_tail_observations": 5.000000000000004,
+  "ewma_decay": 0.94,
+  "exposure_policy": "constant signed dollar exposures for every observation; no compounding, trading or rebalance cost model",
+  "assets": [
+    "SYNTH_BTC",
+    "SYNTH_ETH",
+    "SYNTH_SOL"
+  ],
+  "signed_exposures_usd": [
+    10000.0,
+    5000.0,
+    -3000.0
+  ],
+  "generator": {
+    "pre_cap_shock_distribution": "multivariate Student-t with variance-normalized innovations",
+    "degrees_of_freedom": 5.0,
+    "latent_correlation": [
+      [
+        1.0,
+        0.7,
+        0.5
+      ],
+      [
+        0.7,
+        1.0,
+        0.6
+      ],
+      [
+        0.5,
+        0.6,
+        1.0
+      ]
+    ],
+    "pre_cap_scales": [
+      0.018,
+      0.026,
+      0.035
+    ],
+    "return_cap": 0.95,
+    "return_cap_policy": "winsorize simple returns at +/-95%; final returns are not exact Student-t",
+    "capped_components": 0,
+    "stress_volatility_multiplier": 2.5,
+    "stress_start": 750,
+    "stress_end_exclusive": 937
+  },
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "quantrisk": "0.1.0",
+    "quantstress_lab": "0.1.0"
+  },
+  "methodology": {
+    "historical": "rolling empirical inverse-CDF VaR and exact fractional-tail ES from quantrisk",
+    "normal": "rolling sample mean and sample standard deviation (ddof=1) from quantrisk",
+    "ewma_normal": "zero mean; initial variance mean(first window squared losses); recursive past-only updates; Gaussian VaR/ES from quantrisk",
+    "exception": "realized_loss > forecast_var (strict inequality)",
+    "coverage": "Kupiec unconditional coverage; asymptotic chi-square(1) p-value"
+  },
+  "limitations": [
+    "Synthetic illustrative data; these results provide no evidence of real-market forecasting performance.",
+    "Every reported horizon is one observation; no daily or annual risk claim is made.",
+    "Only a small number of observations may inform the empirical tail or the exception test.",
+    "Kupiec tests exception frequency only; it does not test exception clustering or validate Expected Shortfall.",
+    "Failure to reject a model is not proof that the model is correct or safe.",
+    "Constant dollar exposures exclude position evolution, fees, funding, collateral and liquidation.",
+    "Simple returns are capped at +/-95%, altering the extreme tails of the underlying Student-t fixture; cap counts are recorded in generator metadata."
+  ],
+  "models": [
+    {
+      "model": "historical",
+      "observations": 1000,
+      "exceptions": 19,
+      "expected_exception_rate": 0.010000000000000009,
+      "observed_exception_rate": 0.019,
+      "likelihood_ratio": 6.472514923410273,
+      "asymptotic_p_value": 0.010955539197197764,
+      "expected_exceptions": 10.000000000000009,
+      "mean_var_usd": 834.1696391771219,
+      "mean_expected_shortfall_usd": 1170.2098227322972
+    },
+    {
+      "model": "normal",
+      "observations": 1000,
+      "exceptions": 23,
+      "expected_exception_rate": 0.010000000000000009,
+      "observed_exception_rate": 0.023,
+      "likelihood_ratio": 12.485278873258238,
+      "asymptotic_p_value": 0.0004101714770858734,
+      "expected_exceptions": 10.000000000000009,
+      "mean_var_usd": 714.5491417114508,
+      "mean_expected_shortfall_usd": 819.2381037215446
+    },
+    {
+      "model": "ewma_normal",
+      "observations": 1000,
+      "exceptions": 19,
+      "expected_exception_rate": 0.010000000000000009,
+      "observed_exception_rate": 0.019,
+      "likelihood_ratio": 6.472514923410273,
+      "asymptotic_p_value": 0.010955539197197764,
+      "expected_exceptions": 10.000000000000009,
+      "mean_var_usd": 650.577177974498,
+      "mean_expected_shortfall_usd": 745.343190293489
+    }
+  ]
+}
