@@ -6,6 +6,10 @@ Reproducible experiments in portfolio tail risk and model validation. The first 
 
 The walk-forward baseline evaluated 960 one-day forecasts per model using four years of Coin Metrics BTC reference prices.
 
+![Bitcoin backtest comparison showing VaR exceptions, Kupiec p-values, mean VaR, and mean Expected Shortfall for three models](screenshots/qs-002/model-comparison.png)
+
+![Historical simulation chart showing daily Bitcoin losses, VaR and Expected Shortfall forecasts, and VaR exceptions over time](screenshots/qs-002/historical-forecast.png)
+
 - [RESULTS.md and reproduction commands](examples/historical/RESULTS.md)
 - [Model comparison screenshot](screenshots/qs-002/model-comparison.png)
 - [Historical forecast screenshot](screenshots/qs-002/historical-forecast.png)
