@@ -3,6 +3,7 @@
 import argparse
 import json
 
+from .path_stress_report import run_path_stress
 from .report import run_experiment, run_historical_experiment
 from .volatility_report import run_volatility_experiment
 
@@ -31,10 +32,15 @@ def main(argv: list[str] | None = None) -> int:
     volatility.add_argument("--fit-periods", type=int, default=500)
     volatility.add_argument("--validation-periods", type=int, default=200)
     volatility.add_argument("--output", default="results/volatility")
+    stress = subparsers.add_parser("path-stress", help="Run hypothetical leveraged paths and the funding fixture")
+    stress.add_argument("--seed", type=int, default=42)
+    stress.add_argument("--paths", type=int, default=2_000)
+    stress.add_argument("--steps", type=int, default=20)
+    stress.add_argument("--output", default="results/path-stress")
     args = vars(parser.parse_args(argv))
     command = args.pop("command")
     try:
-        if command != "run":
+        if command in ("historical", "volatility"):
             exposures = {}
             for entry in args.pop("exposure"):
                 asset, separator, value = entry.partition("=")
@@ -43,12 +49,16 @@ def main(argv: list[str] | None = None) -> int:
                 exposures[asset] = float(value)
             experiment = run_historical_experiment if command == "historical" else run_volatility_experiment
             summary = experiment(**args, exposures=exposures)
+        elif command == "path-stress":
+            summary = run_path_stress(**args)
         else:
             summary = run_experiment(**args)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     result = {"data_kind": summary["data_kind"], "output": args["output"]}
-    if command == "volatility":
+    if command == "path-stress":
+        result.update(paths=summary["paths"], steps=summary["steps"], scenarios=summary["scenarios"])
+    elif command == "volatility":
         result.update(
             timeline=summary["timeline"],
             selected_innovation=summary["selection"]["selected_innovation"],

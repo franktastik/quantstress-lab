@@ -20,6 +20,10 @@ Student-t GARCH was selected on pre-evaluation data. It recorded one 99% VaR exc
 
 ![BTC diagnostic comparison showing VaR exceptions at 99% and 95%, exact clustering p-values, and mean VaR and Expected Shortfall](screenshots/qs-003/volatility-diagnostics.png)
 
+## Leveraged-path stress
+
+The example tracks funding and isolated maintenance along a hand-calculated position and two paired, hypothetical price scenarios. [QS-004 results and reproduction commands](examples/path_stress/RESULTS.md)
+
 ## Run locally
 
 Requires Python 3.12 or newer and Git. The Lab calls the shared VaR and Expected Shortfall estimators from [QuantRisk Engine](https://github.com/franktastik/QuantRisk-Engine). The installation below resolves the published Engine commit pinned in `pyproject.toml`.
