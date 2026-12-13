@@ -4,6 +4,7 @@ import argparse
 import json
 
 from .report import run_experiment, run_historical_experiment
+from .volatility_report import run_volatility_experiment
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -18,31 +19,45 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--df", type=float, default=5.0, dest="degrees_of_freedom")
     run.add_argument("--output", default="results/demo")
     historical = subparsers.add_parser("historical", help="Validate a local dataset and run the same baseline")
-    historical.add_argument("--source", required=True, help="Raw CSV with bytes matching the manifest hash")
-    historical.add_argument("--manifest", required=True, help="Historical v1 provenance manifest (JSON)")
-    historical.add_argument("--exposure", action="append", required=True, metavar="ASSET=USD")
+    volatility = subparsers.add_parser("volatility", help="Compare volatility models and exception diagnostics")
+    for experiment in (historical, volatility):
+        experiment.add_argument("--source", required=True, help="Raw CSV with bytes matching the manifest hash")
+        experiment.add_argument("--manifest", required=True, help="Historical v1 provenance manifest (JSON)")
+        experiment.add_argument("--exposure", action="append", required=True, metavar="ASSET=USD")
     historical.add_argument("--window", type=int, default=500)
     historical.add_argument("--confidence", type=float, default=0.99)
     historical.add_argument("--decay", type=float, default=0.94)
     historical.add_argument("--output", default="results/historical")
+    volatility.add_argument("--fit-periods", type=int, default=500)
+    volatility.add_argument("--validation-periods", type=int, default=200)
+    volatility.add_argument("--output", default="results/volatility")
     args = vars(parser.parse_args(argv))
     command = args.pop("command")
     try:
-        if command == "historical":
+        if command != "run":
             exposures = {}
             for entry in args.pop("exposure"):
                 asset, separator, value = entry.partition("=")
                 if not separator or not asset or asset in exposures:
                     raise ValueError(f"expected a distinct ASSET=USD exposure, got {entry!r}")
                 exposures[asset] = float(value)
-            summary = run_historical_experiment(**args, exposures=exposures)
+            experiment = run_historical_experiment if command == "historical" else run_volatility_experiment
+            summary = experiment(**args, exposures=exposures)
         else:
             summary = run_experiment(**args)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    result = {"data_kind": summary["data_kind"], "output": args["output"], "models": summary["models"]}
-    if "coverage" in summary:
-        result["coverage"] = summary["coverage"]
+    result = {"data_kind": summary["data_kind"], "output": args["output"]}
+    if command == "volatility":
+        result.update(
+            timeline=summary["timeline"],
+            selected_innovation=summary["selection"]["selected_innovation"],
+            final_comparison=summary["sensitivity"][0],
+        )
+    else:
+        result["models"] = summary["models"]
+        if "coverage" in summary:
+            result["coverage"] = summary["coverage"]
     print(json.dumps(result, indent=2, allow_nan=False))
     return 0
 

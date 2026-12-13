@@ -15,6 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 notebooks = ["jupyterlab>=4,<5", "matplotlib>=3.9,<4"]
+volatility = ["arch>=8,<9"]
 
 [project.scripts]
 quantstress = "quantstress.__main__:main"

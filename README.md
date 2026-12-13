@@ -14,6 +14,12 @@ The walk-forward baseline evaluated 960 one-day forecasts per model using four y
 - [Model comparison screenshot](screenshots/qs-002/model-comparison.png)
 - [Historical forecast screenshot](screenshots/qs-002/historical-forecast.png)
 
+## Volatility and exception diagnostics
+
+Student-t GARCH was selected on pre-evaluation data. It recorded one 99% VaR exception over 760 final forecasts, against 7.6 expected. [QS-003 results and reproduction commands](examples/volatility/RESULTS.md)
+
+![BTC diagnostic comparison showing VaR exceptions at 99% and 95%, exact clustering p-values, and mean VaR and Expected Shortfall](screenshots/qs-003/volatility-diagnostics.png)
+
 ## Run locally
 
 Requires Python 3.12 or newer and Git. The Lab calls the shared VaR and Expected Shortfall estimators from [QuantRisk Engine](https://github.com/franktastik/QuantRisk-Engine). The installation below resolves the published Engine commit pinned in `pyproject.toml`.

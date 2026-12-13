@@ -4,7 +4,6 @@ from dataclasses import asdict
 import csv
 from importlib.metadata import PackageNotFoundError, distribution
 import json
-import math
 from pathlib import Path
 import platform
 
@@ -159,12 +158,8 @@ def run_historical_experiment(
         raise ValueError("input would be overwritten by a report artifact; choose a different output directory")
 
     history = load_historical(source, manifest)
-    if set(exposures) != set(history.assets) or not all(math.isfinite(value) for value in exposures.values()):
-        raise ValueError("specify one finite signed USD exposure per manifest asset")
+    forecasts = walk_forward(history.losses_usd(exposures), window, confidence, decay)
     signed_usd = [exposures[asset] for asset in history.assets]
-    with np.errstate(over="ignore", invalid="ignore"):
-        losses = -(history.returns @ np.asarray(signed_usd))
-    forecasts = walk_forward(losses, window, confidence, decay)
     models = _summarize_models(forecasts, confidence)
     realized = history.realized_at
     meta = history.provenance

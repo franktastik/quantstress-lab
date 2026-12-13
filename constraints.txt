@@ -1,2 +1,4 @@
 # NumPy version used for the initial reproducible experiment.
 numpy==2.3.5
+arch==8.0.0
+scipy==1.18.1

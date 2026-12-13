@@ -32,6 +32,12 @@ class HistoricalReturns:
     returns: NDArray[np.float64]
     provenance: dict
 
+    def losses_usd(self, exposures: dict[str, float]) -> NDArray[np.float64]:
+        if set(exposures) != set(self.assets) or not all(math.isfinite(value) for value in exposures.values()):
+            raise ValueError("specify one finite signed USD exposure per manifest asset")
+        with np.errstate(over="ignore", invalid="ignore"):
+            return -(self.returns @ np.asarray([exposures[asset] for asset in self.assets]))
+
 
 def utc_text(timestamp: datetime) -> str:
     return timestamp.isoformat(timespec="seconds").replace("+00:00", "Z")
